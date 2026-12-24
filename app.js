@@ -1,7 +1,7 @@
 // Symmetric Modern Online Chat PWA — Drawer Menu + Crisp SVG Icons
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, addDoc,
+  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
   collection, query, where, orderBy, limit, onSnapshot, serverTimestamp, increment
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
@@ -63,7 +63,11 @@ const ICON_PATHS = {
   stop: ['M6 6h12v12H6z'],
   send: ['M22 2L11 13', 'M22 2l-7 20-4-9-9-4 20-7z'],
   reply: ['M9 14L4 9l5-5', 'M20 20v-7a4 4 0 0 0-4-4H4'],
-  pin: ['M12 17v5', 'M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1h.5V4h-9v2H8a1 1 0 0 1 1 1z']
+  pin: ['M12 17v5', 'M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1h.5V4h-9v2H8a1 1 0 0 1 1 1z'],
+  edit: ['M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7', 'M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z'],
+  trash: ['M3 6h18', 'M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6', 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'],
+  shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+  settings: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z']
 };
 
 function icon(name, cls = 'ico') {
@@ -116,8 +120,31 @@ function playNotifyChime() {
   } catch {}
 }
 
-function makeAvatar(name, dataUrl, big = false) {
-  const cls = big ? 'avatar lg' : 'avatar';
+function roleLabel(r) {
+  if (r === 'site_owner' || r === 'admin') return 'Site Sahibi';
+  if (r === 'super_admin') return 'Süper Admin';
+  if (r === 'editor_admin') return 'Admin';
+  return 'Üye';
+}
+function roleDescription(r) {
+  if (r === 'site_owner' || r === 'admin') return 'Özel mesajlar hariç tam yetki: üye sil/banla/güncelle, tüm içerikleri sil ve düzenle.';
+  if (r === 'super_admin') return 'Yalnızca paylaşılan içerikleri (mesaj, tahta, defter) silebilir.';
+  if (r === 'editor_admin') return 'Yalnızca paylaşılan içerikleri (mesaj, tahta, defter) düzenleyebilir.';
+  return 'Standart topluluk üyesi.';
+}
+function isAdminRole(r) { return r === 'site_owner' || r === 'super_admin' || r === 'editor_admin' || r === 'admin'; }
+function myRole() { return (state.me && state.me.role) || 'member'; }
+function isSiteOwnerMe() { return myRole() === 'site_owner'; }
+function canDeleteShared() { return myRole() === 'site_owner' || myRole() === 'super_admin'; }
+function canEditShared() { return myRole() === 'site_owner' || myRole() === 'editor_admin'; }
+function roleBadgeNode(r) {
+  if (!isAdminRole(r)) return null;
+  const cls = (r === 'admin') ? 'site_owner' : r;
+  return el('span', { className: 'role-badge ' + cls, text: roleLabel(r) });
+}
+
+function makeAvatar(name, dataUrl, big = false, online = false) {
+  const cls = (big ? 'avatar lg' : 'avatar') + (online && !big ? ' online-ring' : '');
   if (isSafeImageUri(dataUrl)) return el('img', { src: dataUrl, className: cls, alt: name || 'Üye' });
   return el('div', { className: cls, text: (name || '?').slice(0, 1).toUpperCase() });
 }
@@ -233,7 +260,7 @@ function subscribeSiteStreams() {
         }
       }
       renderMembersRail();
-      if (state.activeTab === 'dm') renderCurrentPanel();
+      if (state.activeTab === 'dm' || state.activeTab === 'profile') renderCurrentPanel();
     })
   );
   state.unsubs.push(
@@ -353,7 +380,7 @@ async function sendRoomMessage(type, text, mediaDataUrl = '', durationSec = 0) {
   if (!state.me) return;
   await addDoc(collection(db, 'chatSites', SITE_ID, 'messages'), {
     roomId: state.activeRoomId, senderId: state.me.memberId, senderName: state.me.username, senderAvatar: state.me.avatarDataUrl || '',
-    senderRole: 'member', type, text: (text || '').slice(0, 1500), mediaDataUrl,
+    senderRole: state.me.role || 'member', type, text: (text || '').slice(0, 1500), mediaDataUrl,
     replyToId: state.replyTo?.id || '',
     replyPreview: state.replyTo ? (state.replyTo.senderName + ': ' + (state.replyTo.text || (state.replyTo.type === 'voice' ? 'Sesli mesaj' : 'Resim'))).slice(0, 160) : '',
     durationSec, reactions: {}, createdAt: serverTimestamp()
@@ -383,29 +410,133 @@ function showLightbox(src) {
   document.body.appendChild(box);
 }
 
+function openEditModal(title, fields, onSave) {
+  const inputs = {};
+  const overlay = el('div', { className: 'modal-overlay', onClick: (e) => { if (e.target === overlay) overlay.remove(); } });
+  const card = el('div', { className: 'modal-card' },
+    el('div', { style: 'display:flex;justify-content:space-between;align-items:center' },
+      el('strong', { text: title }),
+      el('button', { className: 'icon-btn', 'aria-label': 'Kapat', onClick: () => overlay.remove() }, icon('close', 'ico sm'))
+    ),
+    ...fields.map((f) => {
+      let inp;
+      if (f.type === 'textarea') inp = el('textarea', { className: 'input', rows: f.rows || 3, maxlength: f.max || 1500 });
+      else if (f.type === 'select') inp = el('select', { className: 'input' }, ...f.options.map((o) => el('option', { value: o.value, text: o.label })));
+      else inp = el('input', { className: 'input', type: 'text', maxlength: f.max || 100 });
+      inp.value = f.value || '';
+      inputs[f.key] = inp;
+      return el('div', { className: 'field' }, el('label', { text: f.label }), inp);
+    }),
+    el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:6px' },
+      el('button', { className: 'btn-ghost', text: 'İptal', onClick: () => overlay.remove() }),
+      el('button', { className: 'btn-primary', style: 'width:auto;min-width:110px;height:40px', text: 'Kaydet', onClick: async () => {
+        const vals = {};
+        for (const k of Object.keys(inputs)) vals[k] = inputs[k].value;
+        try { await onSave(vals); overlay.remove(); } catch (e) { alert('Güncellenemedi: ' + (e.message || 'Yetki hatası')); }
+      } })
+    )
+  );
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+}
+
+function showMemberAdminModal(peer) {
+  if (!isSiteOwnerMe() || !peer || peer.role === 'site_owner') return;
+  const overlay = el('div', { className: 'modal-overlay', onClick: (e) => { if (e.target === overlay) overlay.remove(); } });
+  const nameIn = el('input', { className: 'input', type: 'text', maxlength: 40 });
+  nameIn.value = peer.username || '';
+  const bioIn = el('textarea', { className: 'input', rows: 2, maxlength: 240 });
+  bioIn.value = peer.bio || '';
+  const statusSel = el('select', { className: 'input' },
+    el('option', { value: 'online', text: 'Çevrimiçi' }),
+    el('option', { value: 'busy', text: 'Meşgul' }),
+    el('option', { value: 'away', text: 'Uzakta' })
+  );
+  statusSel.value = peer.status || 'online';
+
+  const card = el('div', { className: 'modal-card' },
+    el('div', { style: 'display:flex;justify-content:space-between;align-items:center' },
+      el('div', { style: 'display:flex;align-items:center;gap:8px' },
+        el('strong', { text: peer.username }),
+        roleBadgeNode(peer.role)
+      ),
+      el('button', { className: 'icon-btn', 'aria-label': 'Kapat', onClick: () => overlay.remove() }, icon('close', 'ico sm'))
+    ),
+    el('small', { text: 'Site Sahibi Üye Yönetimi', style: 'color:var(--muted)' }),
+    el('div', { className: 'field' }, el('label', { text: 'Kullanıcı Adı' }), nameIn),
+    el('div', { className: 'field' }, el('label', { text: 'Durum' }), statusSel),
+    el('div', { className: 'field' }, el('label', { text: 'Hakkımda' }), bioIn),
+    el('button', { className: 'btn-primary', style: 'height:42px', text: 'Profili Güncelle', onClick: async () => {
+      const cleanName = nameIn.value.trim();
+      if (cleanName.length < 2) { alert('Kullanıcı adı en az 2 karakter olmalıdır.'); return; }
+      try {
+        await updateDoc(doc(db, 'chatSites', SITE_ID, 'members', peer.memberId), {
+          username: cleanName, usernameLower: cleanName.toLowerCase(),
+          bio: bioIn.value.trim().slice(0, 240), status: statusSel.value,
+          lastActorId: state.me.memberId, lastSeenAt: serverTimestamp()
+        });
+        overlay.remove();
+      } catch (e) { alert('Güncellenemedi: ' + (e.message || 'Yetki hatası')); }
+    } }),
+    el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px' },
+      el('button', { className: 'btn-ghost', style: 'height:42px', text: peer.isBanned ? 'Engeli Kaldır' : 'Üyeyi Banla', onClick: async () => {
+        try {
+          await updateDoc(doc(db, 'chatSites', SITE_ID, 'members', peer.memberId), {
+            isBanned: !peer.isBanned, lastActorId: state.me.memberId, lastSeenAt: serverTimestamp()
+          });
+          overlay.remove();
+        } catch (e) { alert('İşlem başarısız: ' + (e.message || 'Yetki hatası')); }
+      } }),
+      el('button', { className: 'btn-danger', text: 'Üyeyi Sil', onClick: async () => {
+        if (!confirm(peer.username + ' adlı üyeyi silmek istediğinize emin misiniz?')) return;
+        try {
+          await deleteDoc(doc(db, 'chatSites', SITE_ID, 'members', peer.memberId));
+          overlay.remove();
+        } catch (e) { alert('Silinemedi: ' + (e.message || 'Yetki hatası')); }
+      } })
+    )
+  );
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+}
+
 function buildMemberTile(m, afterClick = null) {
   const isMe = state.me && m.memberId === state.me.memberId;
-  return el('button', {
+  const canManage = isSiteOwnerMe() && !isMe && m.role !== 'site_owner';
+  const tile = el('button', {
     className: 'member-tile',
-    onClick: () => { if (ALLOW_DM && !isMe) { if (afterClick) afterClick(); openDmWith(m); } }
+    onClick: () => { if (ALLOW_DM && !isMe && !m.isBanned) { if (afterClick) afterClick(); openDmWith(m); } }
   },
-    makeAvatar(m.username, m.avatarDataUrl),
+    makeAvatar(m.username, m.avatarDataUrl, false, !m.isBanned && (m.status || 'online') === 'online'),
     el('div', { style: 'min-width:0;flex:1' },
-      el('b', { text: m.username + (isMe ? ' (Sen)' : '') }),
-      el('small', { text: m.status === 'online' ? 'Çevrimiçi' : m.status === 'busy' ? 'Meşgul' : 'Uzakta' })
+      el('div', { style: 'display:flex;align-items:center;gap:5px;min-width:0' },
+        el('b', { text: m.username + (isMe ? ' (Sen)' : '') + (m.isBanned ? ' [Banlı]' : '') }),
+        roleBadgeNode(m.role)
+      ),
+      el('small', { text: m.isBanned ? 'Engelli üye' : m.status === 'online' ? 'Çevrimiçi' : m.status === 'busy' ? 'Meşgul' : 'Uzakta' })
     ),
-    el('span', { className: 'status-dot ' + (m.status || 'online') })
+    el('span', { className: 'status-dot ' + (m.isBanned ? 'busy' : (m.status || 'online')) })
+  );
+  if (!canManage) return tile;
+  return el('div', { className: 'member-row' },
+    tile,
+    el('button', {
+      className: 'member-manage-btn', title: 'Üyeyi Yönet', 'aria-label': 'Üyeyi Yönet',
+      onClick: (e) => { e.stopPropagation(); if (afterClick) afterClick(); showMemberAdminModal(m); }
+    }, icon('settings', 'ico sm'))
   );
 }
 
 function showMembersModal() {
+  const visible = state.members.filter((m) => isSiteOwnerMe() || !m.isBanned);
+  visible.sort((a, b) => (isAdminRole(b.role) ? 1 : 0) - (isAdminRole(a.role) ? 1 : 0));
   const modal = el('div', { className: 'modal-overlay', onClick: (e) => { if (e.target === modal) modal.remove(); } },
     el('div', { className: 'modal-card' },
       el('div', { style: 'display:flex;justify-content:space-between;align-items:center' },
-        el('strong', { text: 'Üyeler (' + state.members.filter((m) => !m.isBanned).length + ')' }),
+        el('strong', { text: 'Üyeler (' + visible.length + ')' }),
         el('button', { className: 'icon-btn', 'aria-label': 'Kapat', onClick: () => modal.remove() }, icon('close', 'ico sm'))
       ),
-      ...state.members.filter((m) => !m.isBanned).map((m) => buildMemberTile(m, () => modal.remove()))
+      ...visible.map((m) => buildMemberTile(m, () => modal.remove()))
     )
   );
   document.body.appendChild(modal);
@@ -464,7 +595,8 @@ function setDrawerOpen(open) {
 
 function renderMembersRail() {
   if (!membersRailNode) return;
-  const active = state.members.filter((m) => !m.isBanned);
+  const active = state.members.filter((m) => isSiteOwnerMe() || !m.isBanned);
+  active.sort((a, b) => (isAdminRole(b.role) ? 1 : 0) - (isAdminRole(a.role) ? 1 : 0));
   membersRailNode.replaceChildren(
     el('div', { className: 'sb-label', text: 'Çevrimiçi Üyeler (' + active.length + ')' }),
     ...active.map((m) => buildMemberTile(m))
@@ -538,14 +670,16 @@ function renderMessageBubble(m, allowReply = true) {
   const stack = el('div', { className: 'msg-stack' },
     el('div', { className: 'msg-head' },
       el('span', { text: m.senderName || 'Üye' }),
-      m.senderRole === 'admin' ? el('span', { className: 'admin-badge', text: 'ADMIN' }) : null,
+      roleBadgeNode(m.senderRole),
+      (m.editedBy || m.editedAt) ? el('span', { className: 'edited-tag', text: '(düzenlendi)' }) : null,
       el('span', { text: formatTime(m.createdAt) })
     ),
     bubble
   );
 
+  // Admin edit/delete strictly on shared room messages (allowReply === true), NEVER on private DMs!
   if (allowReply) {
-    stack.appendChild(el('div', { className: 'msg-reacts' },
+    const acts = [
       el('button', { className: 'react-pill', title: 'Yanıtla', onClick: () => { state.replyTo = m; renderCurrentPanel(); } }, icon('reply', 'ico sm'), 'Yanıt'),
       ...REACTIONS.map((em) => {
         const cnt = (m.reactions && m.reactions[em]) || 0;
@@ -555,9 +689,33 @@ function renderMessageBubble(m, allowReply = true) {
           onClick: async () => updateDoc(doc(db, 'chatSites', SITE_ID, 'messages', m.id), { ['reactions.' + em]: increment(1) })
         });
       })
-    ));
+    ];
+    stack.appendChild(el('div', { className: 'msg-reacts' }, ...acts));
+
+    if (canEditShared() || canDeleteShared()) {
+      stack.appendChild(el('div', { className: 'admin-bar' },
+        canEditShared() && m.type === 'text'
+          ? el('button', { className: 'adm-btn', onClick: () => openEditModal('Mesajı Düzenle', [
+              { key: 'text', label: 'Mesaj Metni', type: 'textarea', value: m.text || '', max: 1500 }
+            ], async (vals) => {
+              await updateDoc(doc(db, 'chatSites', SITE_ID, 'messages', m.id), {
+                text: (vals.text || '').trim().slice(0, 1500),
+                editedAt: serverTimestamp(),
+                editedBy: roleLabel(myRole()) + ' • ' + state.me.username,
+                lastActorId: state.me.memberId
+              });
+            }) }, icon('edit', 'ico sm'), 'Düzenle')
+          : null,
+        canDeleteShared()
+          ? el('button', { className: 'adm-btn del', onClick: async () => {
+              if (!confirm('Bu mesaj silinsin mi?')) return;
+              await deleteDoc(doc(db, 'chatSites', SITE_ID, 'messages', m.id));
+            } }, icon('trash', 'ico sm'), 'Sil')
+          : null
+      ));
+    }
   }
-  return el('div', { className: 'msg-row' + (mine ? ' mine' : '') }, makeAvatar(m.senderName, m.senderAvatar, false), stack);
+  return el('div', { className: 'msg-row' + (mine ? ' mine' : '') }, makeAvatar(m.senderName, m.senderAvatar, false, false), stack);
 }
 
 function buildComposer(isDm) {
@@ -701,7 +859,7 @@ function renderWhiteboardPanel() {
               if (!titleIn.value.trim()) return;
               await addDoc(collection(db, 'chatSites', SITE_ID, 'whiteboard'), {
                 authorId: state.me.memberId, authorName: state.me.username, authorAvatar: state.me.avatarDataUrl || '',
-                authorRole: 'member', title: titleIn.value.trim().slice(0, 100), body: bodyIn.value.trim().slice(0, 2000),
+                authorRole: state.me.role || 'member', title: titleIn.value.trim().slice(0, 100), body: bodyIn.value.trim().slice(0, 2000),
                 imageDataUrl: selectedImg, color: selectedColor, pinned: false, likes: 0, createdAt: serverTimestamp()
               });
               titleIn.value = ''; bodyIn.value = ''; selectedImg = ''; imgLabel.textContent = '';
@@ -714,13 +872,50 @@ function renderWhiteboardPanel() {
             className: 'panel-card' + (p.pinned ? ' pinned' : ''),
             style: isSafeHex(p.color) ? 'border-top:4px solid ' + p.color : ''
           },
-            el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px' },
+            el('div', { style: 'display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap' },
               el('strong', { text: (p.pinned ? '📌 ' : '') + p.title }),
-              el('small', { text: p.authorName, style: 'color:var(--muted)' })
+              el('div', { style: 'display:flex;align-items:center;gap:5px;flex-wrap:wrap' },
+                el('small', { text: p.authorName, style: 'color:var(--muted)' }),
+                roleBadgeNode(p.authorRole)
+              )
             ),
+            (p.editedBy || p.editedAt) ? el('span', { className: 'edited-tag', text: 'Düzenlendi' }) : null,
             el('p', { text: p.body, style: 'font-size:13.5px;color:var(--text-2);line-height:1.5' }),
             isSafeImageUri(p.imageDataUrl) ? el('img', { src: p.imageDataUrl, className: 'msg-img', alt: p.title, onClick: () => showLightbox(p.imageDataUrl) }) : null,
-            el('button', { className: 'btn-ghost', text: '❤️ Beğen (' + (p.likes || 0) + ')', onClick: async () => updateDoc(doc(db, 'chatSites', SITE_ID, 'whiteboard', p.id), { likes: increment(1) }) })
+            el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap' },
+              el('button', { className: 'btn-ghost', style: 'height:34px;font-size:12px', text: '❤️ Beğen (' + (p.likes || 0) + ')', onClick: async () => updateDoc(doc(db, 'chatSites', SITE_ID, 'whiteboard', p.id), { likes: increment(1) }) }),
+              (canEditShared() || canDeleteShared() || isSiteOwnerMe())
+                ? el('div', { className: 'admin-bar' },
+                    isSiteOwnerMe()
+                      ? el('button', { className: 'adm-btn pin', onClick: async () => {
+                          await updateDoc(doc(db, 'chatSites', SITE_ID, 'whiteboard', p.id), { pinned: !p.pinned, lastActorId: state.me.memberId });
+                        } }, icon('pin', 'ico sm'), p.pinned ? 'Kaldır' : 'Sabitle')
+                      : null,
+                    canEditShared()
+                      ? el('button', { className: 'adm-btn', onClick: () => openEditModal('Tahta Notunu Düzenle', [
+                          { key: 'title', label: 'Başlık', type: 'text', value: p.title || '', max: 100 },
+                          { key: 'body', label: 'Metin', type: 'textarea', value: p.body || '', max: 2000 },
+                          { key: 'color', label: 'Kart Rengi', type: 'select', value: p.color || BOARD_COLORS[0], options: BOARD_COLORS.map((c) => ({ value: c, label: c })) }
+                        ], async (vals) => {
+                          await updateDoc(doc(db, 'chatSites', SITE_ID, 'whiteboard', p.id), {
+                            title: (vals.title || 'Not').trim().slice(0, 100),
+                            body: (vals.body || '').trim().slice(0, 2000),
+                            color: isSafeHex(vals.color) ? vals.color : BOARD_COLORS[0],
+                            editedAt: serverTimestamp(),
+                            editedBy: roleLabel(myRole()) + ' • ' + state.me.username,
+                            lastActorId: state.me.memberId
+                          });
+                        }) }, icon('edit', 'ico sm'), 'Düzenle')
+                      : null,
+                    canDeleteShared()
+                      ? el('button', { className: 'adm-btn del', onClick: async () => {
+                          if (!confirm('Bu tahta notu silinsin mi?')) return;
+                          await deleteDoc(doc(db, 'chatSites', SITE_ID, 'whiteboard', p.id));
+                        } }, icon('trash', 'ico sm'), 'Sil')
+                      : null
+                  )
+                : null
+            )
           ))
         )
       )
@@ -758,10 +953,50 @@ function renderGuestbookPanel() {
         ...visible.map((g) => el('div', { className: 'panel-card' },
           el('div', { style: 'display:flex;align-items:center;gap:10px' },
             makeAvatar(g.authorName, g.authorAvatar),
-            el('div', {}, el('strong', { text: g.authorName }), el('div', { text: g.mood || '', style: 'font-size:12px;color:var(--muted)' }))
+            el('div', { style: 'flex:1;min-width:0' },
+              el('div', { style: 'display:flex;align-items:center;gap:6px;flex-wrap:wrap' },
+                el('strong', { text: g.authorName }),
+                (g.editedBy || g.editedAt) ? el('span', { className: 'edited-tag', text: '(düzenlendi)' }) : null
+              ),
+              el('div', { text: g.mood || '', style: 'font-size:12px;color:var(--muted)' })
+            )
           ),
           el('p', { text: g.message, style: 'font-size:14px;color:var(--text-2);line-height:1.5' }),
-          g.ownerReply ? el('div', { className: 'reply-quote', text: 'Yönetici Yanıtı: ' + g.ownerReply }) : null
+          g.ownerReply ? el('div', { className: 'reply-quote', text: 'Site Sahibi Yanıtı: ' + g.ownerReply }) : null,
+          (canEditShared() || canDeleteShared() || isSiteOwnerMe())
+            ? el('div', { className: 'admin-bar' },
+                isSiteOwnerMe()
+                  ? el('button', { className: 'adm-btn pin', onClick: () => openEditModal('Defter Kaydını Yanıtla', [
+                      { key: 'reply', label: 'Site Sahibi Yanıtı', type: 'textarea', value: g.ownerReply || '', max: 600 }
+                    ], async (vals) => {
+                      await updateDoc(doc(db, 'chatSites', SITE_ID, 'guestbook', g.id), {
+                        ownerReply: (vals.reply || '').trim().slice(0, 600),
+                        lastActorId: state.me.memberId
+                      });
+                    }) }, icon('reply', 'ico sm'), 'Yanıtla')
+                  : null,
+                canEditShared()
+                  ? el('button', { className: 'adm-btn', onClick: () => openEditModal('Ziyaretçi Notunu Düzenle', [
+                      { key: 'mood', label: 'Ruh Hali', type: 'select', value: g.mood || '😊 Mutlu', options: ['😊 Mutlu','🎉 Heyecanlı','🙏 Teşekkürler','💡 Öneri','👋 Selamlar'].map((o) => ({ value: o, label: o })) },
+                      { key: 'message', label: 'Mesaj', type: 'textarea', value: g.message || '', max: 1000 }
+                    ], async (vals) => {
+                      await updateDoc(doc(db, 'chatSites', SITE_ID, 'guestbook', g.id), {
+                        mood: vals.mood || '😊 Mutlu',
+                        message: (vals.message || '').trim().slice(0, 1000),
+                        editedAt: serverTimestamp(),
+                        editedBy: roleLabel(myRole()) + ' • ' + state.me.username,
+                        lastActorId: state.me.memberId
+                      });
+                    }) }, icon('edit', 'ico sm'), 'Düzenle')
+                  : null,
+                canDeleteShared()
+                  ? el('button', { className: 'adm-btn del', onClick: async () => {
+                      if (!confirm('Bu ziyaretçi defteri kaydı silinsin mi?')) return;
+                      await deleteDoc(doc(db, 'chatSites', SITE_ID, 'guestbook', g.id));
+                    } }, icon('trash', 'ico sm'), 'Sil')
+                  : null
+              )
+            : null
         ))
       )
     )
@@ -823,7 +1058,16 @@ function renderProfilePanel() {
       el('div', { className: 'page-inner' },
         el('div', { className: 'panel-card', style: 'max-width:480px;width:100%;margin:0 auto;align-items:center;text-align:center' },
           makeAvatar(state.me.username, state.me.avatarDataUrl, true),
-          el('h2', { text: state.me.username }),
+          el('div', { style: 'display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap' },
+            el('h2', { text: state.me.username }),
+            roleBadgeNode(state.me.role)
+          ),
+          isAdminRole(state.me.role)
+            ? el('div', { className: 'role-banner ' + (state.me.role === 'admin' ? 'site_owner' : state.me.role) },
+                el('strong', {}, icon('shield', 'ico sm'), 'Admin Yetkisi: ' + roleLabel(state.me.role)),
+                el('small', { text: roleDescription(state.me.role) })
+              )
+            : null,
           el('button', { className: 'btn-ghost', onClick: () => fileIn.click() }, icon('image', 'ico sm'), 'Profil Fotoğrafı Değiştir'),
           fileIn,
           el('div', { className: 'stats-grid' },
@@ -895,10 +1139,13 @@ function renderWorkspace() {
     ),
     el('div', { className: 'sb-footer' },
       el('div', { className: 'sb-user', onClick: () => switchTab('profile'), style: 'cursor:pointer' },
-        makeAvatar(state.me.username, state.me.avatarDataUrl),
+        makeAvatar(state.me.username, state.me.avatarDataUrl, false, true),
         el('div', { className: 'sb-user-meta' },
-          el('b', { text: state.me.username }),
-          el('small', {}, el('span', { className: 'status-dot ' + (state.me.status || 'online') }), 'Çevrimiçi')
+          el('div', { style: 'display:flex;align-items:center;gap:6px;min-width:0' },
+            el('b', { text: state.me.username }),
+            roleBadgeNode(state.me.role)
+          ),
+          el('small', {}, el('span', { className: 'status-dot ' + (state.me.status || 'online') }), isAdminRole(state.me.role) ? roleLabel(state.me.role) : 'Çevrimiçi')
         )
       ),
       el('div', { className: 'sb-utils' },
