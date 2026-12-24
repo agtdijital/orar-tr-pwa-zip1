@@ -1,94 +1,18 @@
-            <!DOCTYPE html>
-            <html lang="tr">
-            <head>
-              <meta charset="UTF-8">
-              <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-              <meta name="description" content="Kreatif ekipler ve yazılım stüdyoları için yüksek kontrastlı lansman şablonu.">
-              <meta name="theme-color" content="#DC2626">
-              <meta name="apple-mobile-web-app-capable" content="yes">
-              <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-              <meta name="apple-mobile-web-app-title" content="Orar TR">
-              <meta name="mobile-web-app-capable" content="yes">
-              <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-              <title>Orar TR</title>
-              <style>
-                :root { --theme: #DC2626; --bg: #FFFFFF; }
-                * { box-sizing: border-box; }
-                body {
-                  margin: 0; min-height: 100vh;
-                  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
-                  background: radial-gradient(circle at top right, color-mix(in srgb, var(--theme) 16%, var(--bg)), var(--bg) 55%);
-                  color: #0f172a;
-                  display: flex; flex-direction: column; align-items: center; justify-content: center;
-                  padding: 20px;
-                }
-                .shell {
-                  width: 100%; max-width: 780px;
-                  background: rgba(255,255,255,0.92);
-                  backdrop-filter: blur(16px);
-                  border: 1px solid rgba(15,23,42,0.10);
-                  border-radius: 28px;
-                  padding: 28px;
-                  box-shadow: 0 28px 70px -30px rgba(15,23,42,0.28);
-                  display: grid; gap: 22px;
-                }
-                .hero { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
-                .app-icon {
-                  width: 88px; height: 88px; border-radius: 22px;
-                  object-fit: cover; flex-shrink: 0;
-                  box-shadow: 0 14px 30px -12px var(--theme);
-                }
-                .meta { flex: 1; min-width: 210px; }
-                .badge {
-                  display: inline-block; padding: 4px 10px; border-radius: 999px;
-                  background: color-mix(in srgb, var(--theme) 12%, #fff);
-                  color: var(--theme); font-size: 11px; font-weight: 700; margin-bottom: 8px;
-                }
-                h1 { margin: 0 0 6px; font-size: clamp(22px, 4vw, 30px); letter-spacing: -0.03em; }
-                .desc { margin: 0; font-size: 14px; color: #475569; line-height: 1.55; }
-                .url-chip {
-                  margin-top: 10px; display: inline-flex; align-items: center; gap: 6px;
-                  padding: 6px 12px; border-radius: 999px; background: #f1f5f9;
-                  font-size: 12px; font-weight: 600; color: #334155;
-                }
-                .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-                .btn-primary, .btn-secondary {
-                  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-                  padding: 13px 20px; border-radius: 14px; font-size: 14px; font-weight: 700;
-                  text-decoration: none; cursor: pointer; border: none; flex: 1; min-width: 180px;
-                }
-                .btn-primary { background: var(--theme); color: #fff; box-shadow: 0 10px 24px -12px var(--theme); }
-                .btn-secondary { background: #f1f5f9; color: #0f172a; border: 1px solid rgba(15,23,42,0.12); }
-                .device-grid {
-                  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-                }
-                .device-card {
-                  background: #f8fafc; border: 1px solid rgba(15,23,42,0.08);
-                  border-radius: 16px; padding: 12px; text-align: center;
-                }
-                .device-card strong { display: block; font-size: 13px; margin-bottom: 2px; }
-                .device-card span { font-size: 11.5px; color: #64748b; }
-                .ios-box {
-                  display: none; background: #eff6ff; border: 1px solid #bfdbfe;
-                  color: #1e3a8a; border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.5;
-                }
-                .status { font-size: 12px; color: #0f766e; font-weight: 600; min-height: 16px; }
-                .frame-shell { width: 100%; border-radius: 18px; overflow: hidden; border: 1px solid rgba(15,23,42,0.14); }
-                .frame-bar {
-                  display: flex; align-items: center; justify-content: space-between;
-                  padding: 8px 14px; background: var(--theme); color: #fff; font-size: 12.5px; font-weight: 700;
-                }
-                .frame-bar a { color: #fff; text-decoration: none; opacity: 0.9; }
-                iframe { width: 100%; height: 480px; border: 0; background: #fff; }
-                @media (max-width: 600px) {
-                  .shell { padding: 20px; border-radius: 22px; }
-                  .device-grid { grid-template-columns: 1fr; }
-                  .hero { flex-direction: column; align-items: flex-start; }
-                }
-              </style>
-            
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#B91C1C" />
+  <meta name="description" content="Canlı Odalar • Yazı Tahtası • Sesli &amp; Resimli Sohbet" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hayalim Wap" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>Hayalim Wap</title>
 <!-- ORAR_TR_RESPONSIVE_START -->
 <style id="orar-tr-responsive-guard">
   *, *::before, *::after { box-sizing: border-box; }
@@ -141,88 +65,9 @@
 </style>
 <!-- ORAR_TR_RESPONSIVE_END -->
 </head>
-            <body>
-              <div class="shell">
-                <div class="hero">
-                  <img class="app-icon" src="icons/icon-192.png" alt="Orar TR simgesi">
-                  <div class="meta">
-                    <span class="badge">PWA • STANDALONE</span>
-                    <h1>Orar TR</h1>
-                    <p class="desc">Kreatif ekipler ve yazılım stüdyoları için yüksek kontrastlı lansman şablonu.</p>
-                    <div class="url-chip">🌐 orar.tr</div>
-                  </div>
-                </div>
-
-                <div class="status" id="installStatus"></div>
-
-                <div class="actions">
-                  <button id="installBtn" class="btn-primary" style="display:none">📲 Cihaza Uygulama Olarak Yükle</button>
-                  <a class="btn-secondary" href="https://www.orar.tr" target="_self" rel="noopener noreferrer">Siteyi Şimdi Aç →</a>
-                </div>
-
-                <div class="ios-box" id="iosGuide">
-                  <strong>iPhone / iPad Kurulumu:</strong> Safari'de alt bardaki <strong>Paylaş</strong> simgesine dokunun → <strong>"Ana Ekrana Ekle"</strong> seçeneğini seçin.
-                </div>
-
-                <div class="device-grid">
-                  <div class="device-card">
-                    <strong>📱 Telefon</strong>
-                    <span>Android & iOS uyumlu</span>
-                  </div>
-                  <div class="device-card">
-                    <strong>📲 Tablet</strong>
-                    <span>iPad & Android Tablet</span>
-                  </div>
-                  <div class="device-card">
-                    <strong>💻 Masaüstü</strong>
-                    <span>Windows, macOS & Linux</span>
-                  </div>
-                </div>
-
-                
-              </div>
-              <script>
-  let deferredPrompt = null;
-  const installBtn = document.getElementById("installBtn");
-  const statusEl = document.getElementById("installStatus");
-  const iosBox = document.getElementById("iosGuide");
-  const targetUrl = "https:\/\/www.orar.tr";
-  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-
-  if (isStandalone && true) {
-    window.location.replace(targetUrl);
-  }
-
-  if (isIos && !isStandalone && iosBox) {
-    iosBox.style.display = "block";
-  }
-
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if (installBtn) installBtn.style.display = "inline-flex";
-    if (statusEl) statusEl.textContent = "Cihazınıza yüklemeye hazır!";
-  });
-
-  installBtn?.addEventListener("click", async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
-    if (choice && choice.outcome === "accepted") {
-      if (statusEl) statusEl.textContent = "Uygulama başarıyla yüklendi!";
-    }
-    deferredPrompt = null;
-    installBtn.style.display = "none";
-  });
-</script>
-            
+<body>
+  <div id="app"></div>
+  <script type="module" src="./app.js"></script>
 <!-- ORAR_TR_FOOTER_START -->
 <footer id="orar-tr-developer-footer" data-orar-tr-footer="true" style="width:100%;max-width:100%;margin:40px 0 0 0;padding:20px 16px;background:linear-gradient(135deg,#0b0d12 0%,#151822 100%);border-top:1px solid rgba(229,26,36,0.38);box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f3f4f6;">
   <div style="width:100%;max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;box-sizing:border-box;">
@@ -241,4 +86,4 @@
 </footer>
 <!-- ORAR_TR_FOOTER_END -->
 </body>
-            </html>
+</html>

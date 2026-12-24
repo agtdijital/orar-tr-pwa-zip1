@@ -1,25 +1,19 @@
-# Orar TR — İndirilebilir PWA Paketi
+# Hayalim Wap — Orar TR Online Sohbet PWA
 
-Bu paket **Web2PWA** ile oluşturuldu ve telefon, tablet ve masaüstü bilgisayarlarda kurulabilir uygulama (Progressive Web App) olarak çalışmaya hazırdır.
+Bu paket telefon, tablet ve masaüstü bilgisayarlarda kurulabilen eksiksiz bir **Online Sohbet Sitesi (PWA)** içerir.
 
-- **Uygulama Adı:** Orar TR
-- **Kısa Ad:** Orar TR
-- **Hedef Web Sitesi:** https://www.orar.tr
-- **Görünüm Modu:** standalone
-- **Yönelim:** any
-- **Açılış Modu:** Doğrudan Yönlendirme
+## Özellikler
+- **Ana Ekrana Ekleme Kilidi**: Aktif — uygulama ana ekrana indirilmeden sohbete giriş kilitlidir.
+- **Kayıt & Giriş**: Kullanıcı adı ve e-posta adresi ile hızlı üyelik ve giriş
+- **Canlı Veriler**: Tüm üyeler, mesajlar, yazı tahtası, ziyaretçi defteri ve özel mesajlar Android **Orar Sohbet** uygulamanıza anlık düşer
+- **Sohbet Odaları**: 💬 Genel Sohbet, 🎵 Müzik & Eğlence, 💻 Teknoloji, 🎮 Oyun Odası
+- **Sesli Mesaj** (Açık) & **Resim Yükleme** (Açık)
+- **Yazı Tahtası**, **Ziyaretçi Defteri**, **Özel Mesaj**, **Profil & Avatar**
+- **Sabit Marka & Logo**: Orar TR • www.orar.tr
 
-## Paket İçeriği
-- `index.html` — Kurulum ve başlatma ekranı (tüm cihazlara uyumlu)
-- `manifest.webmanifest` & `manifest.json` — W3C PWA uygulama bildirimi
-- `sw.js` — Service Worker (çevrimdışı önbellek desteği)
-- `offline.html` — İnternet kesildiğinde gösterilen yedek ekran
-- `icons/` — 32px'den 512px'e tüm cihaz simgeleri (Apple Touch + Android Maskable dahil)
-- `desktop/Windows-Kisayol.url` — Windows masaüstü hızlı kısayolu
+## Yayınlama (HTTPS Zorunludur)
+1. ZIP dosyalarını çıkarın.
+2. Tüm dosyaları HTTPS destekli bir alana yükleyin (GitHub Pages, Netlify, Vercel veya kendi hostinginiz).
+3. Site bağlantısını telefon, tablet veya bilgisayardan açıp **Ana Ekrana Ekle / Yükle** seçeneğiyle kurun.
 
-## Nasıl Kurulur / Yayınlanır?
-1. Bu klasördeki tüm dosyaları herhangi bir HTTPS destekli sunucuya yükleyin (GitHub Pages, Netlify, Vercel veya kendi hostinginiz).
-2. Yayınlanan HTTPS adresini açın:
-   - **Android (Chrome/Edge):** "Cihaza Uygulama Olarak Yükle" veya menüden **Ana ekrana ekle**.
-   - **iPhone / iPad (Safari):** Paylaş simgesi → **Ana Ekrana Ekle**.
-   - **Windows / macOS / Linux (Chrome/Edge):** Adres çubuğundaki **Yükle** simgesine tıklayın.
+Geliştirici: Orar TR (www.orar.tr)
